@@ -30,6 +30,7 @@ It allows users to **create and join live audio rooms**, **interact with multipl
 ## 📸 Screenshots
 
 
+<img width="405" height="824" alt="Screenshot 2025-09-30 150603" src="https://github.com/user-attachments/assets/2e4ef6bf-5a55-4f15-ae7c-a96f0c595bc5" />
 
 
 ---
