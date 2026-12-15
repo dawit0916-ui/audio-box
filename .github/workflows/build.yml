@@ -16,7 +16,16 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Check secrets
+        env:
+          ZEGO_APP_ID: ${{ secrets.ZEGO_APP_ID }}
+          ZEGO_APP_SIGN: ${{ secrets.ZEGO_APP_SIGN }}
+        run: |
+          [[ "$ZEGO_APP_ID" =~ ^[0-9]+$ ]] || { echo "ZEGO_APP_ID is missing or not digits only"; exit 1; }
+          [ -n "$ZEGO_APP_SIGN" ] || { echo "ZEGO_APP_SIGN is missing"; exit 1; }
 
       - name: Create KeyConstants.kt from secrets
         env:
@@ -31,10 +40,12 @@ jobs:
               const val appSign: String = "${ZEGO_APP_SIGN}"
           }
           EOF
+
       - name: Set app package name
         run: |
           sed -i 's/applicationId = "com.example.audiobox"/applicationId = "com.partyDASH.app"/' app/build.gradle.kts
           grep -q 'applicationId = "com.partyDASH.app"' app/build.gradle.kts
+
       - name: Build debug APK
         run: |
           chmod +x gradlew
