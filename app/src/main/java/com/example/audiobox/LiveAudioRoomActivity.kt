@@ -15,7 +15,7 @@ class LiveAudioRoomActivity : AppCompatActivity() {
         setContentView(R.layout.activity_live_audio_room)
 
         val roomIdTextView = findViewById<TextView>(R.id.room_id_textview)
-        roomIdTextView.text = "Room ID: " + intent.getStringExtra("roomId")
+        roomIdTextView.text = "🎧  Room " + intent.getStringExtra("roomId")
 
         addFragment()
 
