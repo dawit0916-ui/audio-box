@@ -1,1 +1,46 @@
+name: Build APK
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Create KeyConstants.kt from secrets
+        env:
+          ZEGO_APP_ID: ${{ secrets.ZEGO_APP_ID }}
+          ZEGO_APP_SIGN: ${{ secrets.ZEGO_APP_SIGN }}
+        run: |
+          cat > app/src/main/java/com/example/audiobox/KeyConstants.kt <<EOF
+          package com.example.audiobox
+
+          object KeyConstants {
+              const val appId: Long = ${ZEGO_APP_ID}L
+              const val appSign: String = "${ZEGO_APP_SIGN}"
+          }
+          EOF
+      - name: Set app package name
+        run: |
+          sed -i 's/applicationId = "com.example.audiobox"/applicationId = "com.partyDASH.app"/' app/build.gradle.kts
+          grep -q 'applicationId = "com.partyDASH.app"' app/build.gradle.kts
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audiobox-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
